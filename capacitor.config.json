@@ -1,0 +1,34 @@
+{
+  "appId": "br.com.clinicadesporfisio.app",
+  "appName": "Desporfisio",
+  "webDir": "dist",
+  "backgroundColor": "#0E7C72",
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#0E7C72"
+  },
+  "ios": {
+    "contentInset": "automatic",
+    "backgroundColor": "#0E7C72",
+    "preferredContentMode": "mobile"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 1400,
+      "launchAutoHide": true,
+      "backgroundColor": "#0E7C72",
+      "androidScaleType": "CENTER_CROP",
+      "showSpinner": false,
+      "splashFullScreen": true,
+      "splashImmersive": true
+    },
+    "StatusBar": {
+      "style": "DARK",
+      "backgroundColor": "#0E7C72",
+      "overlaysWebView": false
+    },
+    "LocalNotifications": {
+      "iconColor": "#0E7C72"
+    }
+  }
+}

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Baixar App Desporfisio — Android e iOS</title>
+  <meta name="theme-color" content="#0E7C72" />
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100svh; display: grid; place-items: center; padding: 24px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(155deg, #0E7C72, #073D38); color: #f4fffd; text-align: center;
+    }
+    .card {
+      width: min(440px, 100%); padding: 32px 24px; border-radius: 28px;
+      background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(16px); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+    }
+    img { height: 54px; margin: 0 auto 18px; display: block; }
+    h1 { margin: 0 0 10px; font-size: 1.55rem; }
+    p { margin: 0 0 22px; font-size: 0.94rem; opacity: 0.88; line-height: 1.5; }
+    .btns { display: grid; gap: 10px; }
+    a {
+      display: block; padding: 14px 18px; border-radius: 999px; font-weight: 700;
+      text-decoration: none; font-size: 0.92rem;
+    }
+    .primary { background: #ffffff; color: #073f36; }
+    .ghost { background: rgba(255, 255, 255, 0.14); color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.3); }
+    small { display: block; margin-top: 18px; opacity: 0.72; font-size: 0.76rem; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <img src="./assets/img/logo-desporfisio-light.png" alt="Logo Desporfisio" />
+    <h1>Baixe o App Desporfisio</h1>
+    <p id="status-msg">Detectando seu aparelho para abrir a loja certa (Google Play ou App Store)...</p>
+    <div class="btns">
+      <a id="btn-android" class="primary" href="./index.html">Baixar para Android (Google Play / App)</a>
+      <a id="btn-ios" class="primary" href="./index.html">Baixar para iPhone (App Store / App)</a>
+      <a class="ghost" href="./index.html">Abrir versão Web / Instalar agora</a>
+    </div>
+    <small>Clínica de Reabilitação Desporfisio · Ceilândia · WhatsApp (61) 98280-1057</small>
+  </main>
+  <script>
+    // Assim que os apps forem publicados, substitua as 2 URLs abaixo pelas URLs oficiais da Google Play e App Store!
+    const STORE_LINKS = {
+      android: "", // ex.: "https://play.google.com/store/apps/details?id=br.com.clinicadesporfisio.app"
+      ios: "",     // ex.: "https://apps.apple.com/br/app/desporfisio/id0000000000"
+      webFallback: "./index.html"
+    };
+
+    const ua = navigator.userAgent || "";
+    const isAndroid = /Android/i.test(ua);
+    const isIOS = /iPhone|iPad|iPod/i.test(ua);
+
+    if (STORE_LINKS.android) document.getElementById("btn-android").href = STORE_LINKS.android;
+    if (STORE_LINKS.ios) document.getElementById("btn-ios").href = STORE_LINKS.ios;
+
+    if (isAndroid && STORE_LINKS.android) {
+      document.getElementById("status-msg").textContent = "Redirecionando para a Google Play...";
+      location.replace(STORE_LINKS.android);
+    } else if (isIOS && STORE_LINKS.ios) {
+      document.getElementById("status-msg").textContent = "Redirecionando para a App Store...";
+      location.replace(STORE_LINKS.ios);
+    } else {
+      document.getElementById("status-msg").textContent =
+        "Escolha abaixo sua plataforma ou abra o App Desporfisio diretamente agora:";
+    }
+  </script>
+</body>
+</html>

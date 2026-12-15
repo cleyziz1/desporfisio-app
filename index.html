@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
+  <title>Desporfisio — App do Paciente</title>
+  <meta name="description" content="Aplicativo do Paciente da Clínica de Reabilitação Desporfisio: rotina de exercícios com vídeos no YouTube, check-in de dor, agenda, guia Gelo ou Calor e QR Code fixo de acesso." />
+  <meta name="theme-color" content="#0E7C72" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Desporfisio" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/png" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/icon-512.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <!-- Full-viewport continuously morphing ambient color canvas -->
+  <div class="stage-bg" aria-hidden="true">
+    <div class="stage-bg__glow stage-bg__glow--a"></div>
+    <div class="stage-bg__glow stage-bg__glow--b"></div>
+    <div class="stage-bg__grain"></div>
+  </div>
+
+  <!-- Native Mobile App Top Bar (Safe-Area Aware) -->
+  <header class="app-topbar" id="app-topbar">
+    <div class="app-topbar__inner">
+      <button class="app-brand" id="brand-home-btn" type="button" aria-label="Desporfisio - Ir para o painel">
+        <img src="./assets/img/logo-desporfisio-light.png" alt="Logo Desporfisio" class="app-brand__img" />
+      </button>
+
+      <div class="app-topbar__right">
+        <!-- Fixed Download QR Code Quick Access -->
+        <button class="icon-btn icon-btn--qr" id="open-qr-topbar" type="button" aria-label="Abrir QR Code fixo para baixar o app" title="QR Code para baixar o app">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/>
+            <rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v3M14 20h6M20 20h1"/>
+          </svg>
+        </button>
+
+        <!-- Living Scroll-Reactive Mini Physiotherapy Icon Dial -->
+        <button class="mini-physio-dial" id="mini-physio-dial" type="button" title="Sua evolução de movimento" aria-label="Ícone animado de fisioterapia">
+          <svg viewBox="0 0 80 80" fill="none" aria-hidden="true">
+            <circle cx="40" cy="40" r="34" stroke="currentColor" stroke-opacity="0.22" stroke-width="2.2" />
+            <circle id="dial-ring" cx="40" cy="40" r="34" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="213.6" stroke-dashoffset="213.6" transform="rotate(-90 40 40)" />
+            <g id="dial-figure" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+              <path id="dial-leg-r" d="M 36 45 L 29 55 L 22 63" stroke-width="3.6" stroke-opacity="0.55" />
+              <path id="dial-arm-g" d="M 45 34 L 48 47 L 51 60" stroke-width="3.5" />
+              <path id="dial-spine" d="M 35 45 Q 40 39 45 34" stroke-width="5.2" />
+              <path id="dial-leg-l" d="M 35 45 L 26 53 L 18 61" stroke-width="4" />
+              <path id="dial-arm-u" d="M 45 34 L 45 22 L 45 11" stroke-width="3.4" />
+              <circle id="dial-head" cx="51" cy="34" r="4.3" fill="currentColor" stroke="none" />
+            </g>
+          </svg>
+        </button>
+
+        <button class="icon-btn" id="quick-remind-btn" type="button" aria-label="Ativar lembrete diário de fisioterapia" title="Lembrete diário">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+            <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main App Viewport (5 Native-Style Tab Views) -->
+  <main class="app-shell" id="app-shell">
+
+    <!-- ============================================================
+         TAB 1: MEU PAINEL (True Patient App Dashboard — Completely distinct from the website!)
+         ============================================================ -->
+    <section class="tab-view is-active" id="tab-home" data-tab="home">
+      <div class="tab-pad dashboard-stack">
+
+        <!-- 1. Personalized Time Greeting + Patient Setup Button -->
+        <div class="dash-greeting">
+          <div>
+            <span class="greeting-kicker" id="dash-date-kicker">App do Paciente · Desporfisio</span>
+            <h1 class="dash-hello" id="greeting-hello">Olá! Como está seu <em>corpo hoje</em>?</h1>
+          </div>
+          <button class="setup-pill" id="open-onboarding-btn" type="button">Meu plano</button>
+        </div>
+
+        <!-- 2. ACTIVE TREATMENT PLAN CARD (With Logo, Treatment Focus Switcher, Sessions Progress & Next Visit) -->
+        <article class="plan-card" id="plan-card">
+          <div class="plan-card__top">
+            <img src="./assets/img/logo-desporfisio-light.png" alt="Logo Desporfisio" class="plan-card__logo" />
+            <span class="plan-card__badge" id="plan-session-badge">Sessão 4 de 10</span>
+          </div>
+
+          <div class="plan-card__main">
+            <div>
+              <span class="plan-card__label">Foco atual do seu tratamento</span>
+              <h2 class="plan-card__title" id="plan-focus-title">Costas &amp; Lombar</h2>
+              <p class="plan-card__next" id="plan-next-session">Próxima sessão: Nenhuma agendada ainda</p>
+            </div>
+            <div class="plan-ring-wrap" aria-label="Progresso de sessões">
+              <svg viewBox="0 0 72 72" class="plan-ring-svg">
+                <circle cx="36" cy="36" r="29" stroke="rgba(255,255,255,0.18)" stroke-width="6" fill="none" />
+                <circle id="plan-ring-fill" cx="36" cy="36" r="29" stroke="#8BF6E7" stroke-width="6" stroke-linecap="round" fill="none" stroke-dasharray="182.2" stroke-dashoffset="109" transform="rotate(-90 36 36)" />
+              </svg>
+              <strong id="plan-ring-pct">40%</strong>
+            </div>
+          </div>
+
+          <!-- Switch Treatment Focus (smoothly adapts entire app color + home exercises!) -->
+          <div class="focus-pills" id="dash-focus-pills" role="tablist" aria-label="Mudar foco do tratamento"></div>
+
+          <div class="plan-card__actions">
+            <button class="btn-app btn-app--solid" id="dash-checkin-arrival" type="button">Cheguei na clínica</button>
+            <button class="btn-app btn-app--ghost" type="button" data-jump-tab="agenda">Ver agenda</button>
+          </div>
+        </article>
+
+        <!-- 3. TODAY'S HOME ROUTINE CARD (Next Plain-Language Exercise + Direct YouTube Video!) -->
+        <article class="dash-card">
+          <div class="dash-card__head">
+            <div>
+              <span class="section-label">Rotina de hoje</span>
+              <h3>Exercícios guiados em casa</h3>
+            </div>
+            <strong class="dash-counter" id="home-ex-progress">0/4</strong>
+          </div>
+
+          <div class="progress-bar progress-bar--dash"><span id="dash-ex-bar"></span></div>
+
+          <div class="next-ex-box" id="dash-next-ex">
+            <!-- Populated dynamically by JS with next plain-language exercise + YouTube button -->
+          </div>
+        </article>
+
+        <!-- 4. 1-TAP QUICK PAIN CHECK-IN (Saves straight to Evolution!) -->
+        <article class="dash-card">
+          <div class="dash-card__head">
+            <div>
+              <span class="section-label">Diário rápido</span>
+              <h3>Como está sua dor neste momento?</h3>
+            </div>
+            <button class="link-mini" type="button" data-jump-tab="evolution">Ver gráfico →</button>
+          </div>
+          <div class="quick-pain-grid" id="quick-pain-grid">
+            <button class="qp-btn" type="button" data-qpain="1" data-qmood="Movimento livre">
+              <strong>0–1</strong><span>Sem dor</span>
+            </button>
+            <button class="qp-btn" type="button" data-qpain="3" data-qmood="Mais leve">
+              <strong>2–3</strong><span>Leve</span>
+            </button>
+            <button class="qp-btn" type="button" data-qpain="5" data-qmood="Leve rigidez">
+              <strong>4–6</strong><span>Moderada</span>
+            </button>
+            <button class="qp-btn" type="button" data-qpain="8" data-qmood="Preciso de atenção">
+              <strong>7–10</strong><span>Forte</span>
+            </button>
+          </div>
+        </article>
+
+        <!-- 5. APP-ONLY CLINICAL TOOL: "GELO OU CALOR?" (10-second self-care helper) -->
+        <article class="dash-card">
+          <div class="dash-card__head">
+            <div>
+              <span class="section-label">Ajuda rápida em casa</span>
+              <h3>Gelo ou calor? Descubra em 1 toque</h3>
+            </div>
+          </div>
+          <div class="ice-heat-tabs" id="ice-heat-tabs">
+            <button class="pill-chip is-active" type="button" data-ih="recente">Inchou / Machuquei hoje</button>
+            <button class="pill-chip" type="button" data-ih="tensao">Músculo travado / Tensão</button>
+            <button class="pill-chip" type="button" data-ih="duvida">Dor forte / Dúvida</button>
+          </div>
+          <div class="ice-heat-box" id="ice-heat-box">
+            <span class="ih-badge" id="ih-badge">Use GELO (Crioterapia)</span>
+            <h4 id="ih-title">Bolsa de gelo por 15 minutos</h4>
+            <p id="ih-when"></p>
+            <small id="ih-how"></small>
+          </div>
+        </article>
+
+        <!-- 6. OFFLINE PATIENT WALLET (Health Insurance Card + Session Prep Checklist) -->
+        <article class="dash-card">
+          <div class="dash-card__head">
+            <div>
+              <span class="section-label">Carteira offline</span>
+              <h3>Convênio &amp; Checklist da sessão</h3>
+            </div>
+            <button class="link-mini" type="button" data-jump-tab="clinic">Editar →</button>
+          </div>
+          <div class="wallet-strip">
+            <div>
+              <span>Modalidade / Convênio</span>
+              <strong id="wallet-insurance">Particular (toque em Editar para salvar convênio)</strong>
+            </div>
+            <div>
+              <span>Carteirinha / Obs.</span>
+              <strong id="wallet-card-num">—</strong>
+            </div>
+          </div>
+          <div class="prep-checks" id="prep-checks">
+            <label class="prep-check"><input type="checkbox" data-prep="roupa" /><span>Roupa leve e confortável</span></label>
+            <label class="prep-check"><input type="checkbox" data-prep="exames" /><span>Exames de imagem / guia (se tiver)</span></label>
+            <label class="prep-check"><input type="checkbox" data-prep="agua" /><span>Garrafinha de água</span></label>
+          </div>
+        </article>
+
+        <!-- 7. FIXED RECEPTION QR CODE CARD (Instant App Download After Registration!) -->
+        <article class="qr-banner-card">
+          <div class="qr-banner-card__left">
+            <span class="section-label">Acesso rápido pós-cadastro</span>
+            <h3>QR Code fixo do App Desporfisio</h3>
+            <p>Mostre na recepção ou baixe a placa pronta para o paciente apontar a câmera e instalar no celular.</p>
+            <div class="qr-banner-card__btns">
+              <button class="btn-app btn-app--solid" id="open-qr-card-btn" type="button">Abrir QR Code</button>
+              <button class="btn-app btn-app--ghost" id="send-qr-wa-btn" type="button">Enviar no WhatsApp</button>
+            </div>
+          </div>
+          <button class="qr-mini-preview" id="qr-mini-trigger" type="button" aria-label="Ampliar QR Code de download">
+            <canvas id="qr-mini-canvas" width="116" height="116"></canvas>
+            <span>Ampliar</span>
+          </button>
+        </article>
+
+        <!-- Subtle Brand Footer -->
+        <footer class="dash-footer">
+          <img src="./assets/img/logo-desporfisio-light.png" alt="Desporfisio" />
+          <p>Movimento hoje, mais vida sempre! · App conceito para demonstração (Android &amp; iOS via Capacitor).</p>
+        </footer>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         TAB 2: EXERCÍCIOS (Plain Human Names + YouTube Video Demonstration + Step-by-Step + Timer)
+         ============================================================ -->
+    <section class="tab-view" id="tab-exercises" data-tab="exercises" hidden>
+      <div class="tab-pad">
+        <div class="section-label">Exercícios guiados em vídeo</div>
+        <h2 class="app-h2">Como fazer em casa <em>sem complicação</em></h2>
+        <p class="app-sub">Esqueça nomes difíceis: veja o passo a passo simples, assista ao vídeo no YouTube e use o cronômetro.</p>
+
+        <!-- Plain Body-Part Protocol Selector -->
+        <div class="chip-scroll" id="protocol-chips"></div>
+
+        <!-- Daily Progress Banner -->
+        <div class="progress-card">
+          <div class="progress-card__left">
+            <strong id="ex-progress-title">0 de 4 concluídos hoje</strong>
+            <span id="ex-progress-sub">Faça no seu ritmo — pare se sentir dor aguda.</span>
+            <div class="progress-bar"><span id="ex-progress-fill"></span></div>
+          </div>
+          <button class="btn-mini" id="ex-remind-btn" type="button">Lembrar às 19h</button>
+        </div>
+
+        <!-- Exercise Cards List -->
+        <div class="exercise-list" id="exercise-list"></div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         TAB 3: AGENDA (4-Tap Booking + My Appointments + Native Reminder + WhatsApp)
+         ============================================================ -->
+    <section class="tab-view" id="tab-agenda" data-tab="agenda" hidden>
+      <div class="tab-pad">
+        <div class="section-label">Agendamento rápido</div>
+        <h2 class="app-h2">Marque sua <em>próxima sessão</em></h2>
+        <p class="app-sub">Segunda a Sexta, das 07:00 às 18:00 · Ceilândia.</p>
+
+        <!-- Step 1: Specialty -->
+        <div class="form-block">
+          <label class="form-label">1. Escolha o tratamento</label>
+          <div class="service-grid" id="booking-services"></div>
+        </div>
+
+        <!-- Step 2: Physiotherapist -->
+        <div class="form-block">
+          <label class="form-label">2. Profissional preferida</label>
+          <div class="pro-scroll" id="booking-pros"></div>
+        </div>
+
+        <!-- Step 3: Attendance Mode -->
+        <div class="form-block">
+          <label class="form-label">3. Modalidade</label>
+          <div class="segmented" id="booking-mode">
+            <button class="seg-btn is-active" type="button" data-mode="Particular">Particular (sem pedido médico)</button>
+            <button class="seg-btn" type="button" data-mode="Convênio">Convênio médico</button>
+          </div>
+        </div>
+
+        <!-- Step 4: Day & Time -->
+        <div class="form-block">
+          <label class="form-label">4. Dia e horário preferido</label>
+          <div class="day-scroll" id="booking-days"></div>
+          <div class="slot-grid" id="booking-slots"></div>
+        </div>
+
+        <button class="btn-app btn-app--solid btn-app--full" id="confirm-booking-btn" type="button">
+          Confirmar pré-agendamento e ativar lembrete
+        </button>
+
+        <!-- Saved Appointments List -->
+        <div class="appointments-wrap">
+          <div class="appointments-head">
+            <h3>Meus agendamentos</h3>
+            <span id="appointments-count">0</span>
+          </div>
+          <div id="appointments-list" class="appointments-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         TAB 4: EVOLUÇÃO (EVA Pain Check-In + Trend Chart + Session Counter + Native Share)
+         ============================================================ -->
+    <section class="tab-view" id="tab-evolution" data-tab="evolution" hidden>
+      <div class="tab-pad">
+        <div class="section-label">Acompanhamento clínico</div>
+        <h2 class="app-h2">Sua evolução <em>sem dor</em></h2>
+        <p class="app-sub">Registre como seu corpo está hoje para mostrar à sua fisioterapeuta na próxima sessão.</p>
+
+        <!-- KPI Strip -->
+        <div class="kpi-row">
+          <div class="kpi-box">
+            <span>Dor atual (0–10)</span>
+            <strong id="kpi-latest-pain">2</strong>
+          </div>
+          <div class="kpi-box">
+            <span>Melhora registrada</span>
+            <strong id="kpi-improvement">-71%</strong>
+          </div>
+          <div class="kpi-box">
+            <span>Exercícios hoje</span>
+            <strong id="kpi-ex-done">0</strong>
+          </div>
+        </div>
+
+        <!-- Live SVG Pain Trend Chart -->
+        <div class="chart-card">
+          <div class="chart-card__head">
+            <strong>Tendência da dor (Escala EVA)</strong>
+            <span>Quanto menor, melhor</span>
+          </div>
+          <svg id="evolution-chart" class="evolution-chart" viewBox="0 0 360 155" aria-label="Gráfico de evolução da escala de dor"></svg>
+        </div>
+
+        <!-- New Check-In Card -->
+        <div class="checkin-card">
+          <h3>Registrar check-in de hoje</h3>
+          <div class="eva-header">
+            <span>Nível de dor agora</span>
+            <strong class="eva-badge" id="eva-value-badge">2 · Leve</strong>
+          </div>
+          <input type="range" id="eva-slider" class="eva-slider" min="0" max="10" value="2" aria-label="Nível de dor de 0 a 10" />
+          <div class="eva-scale-labels">
+            <span>0 · Sem dor</span>
+            <span>5 · Moderada</span>
+            <span>10 · Intensa</span>
+          </div>
+
+          <div class="chip-scroll chip-scroll--tight" id="mood-chips">
+            <button class="pill-chip is-active" type="button" data-mood="Movimento livre">Movimento livre</button>
+            <button class="pill-chip" type="button" data-mood="Mais leve">Mais leve</button>
+            <button class="pill-chip" type="button" data-mood="Leve rigidez">Leve rigidez</button>
+            <button class="pill-chip" type="button" data-mood="Preciso de atenção">Preciso de atenção</button>
+          </div>
+
+          <input type="text" id="eva-note-input" class="app-input" placeholder="Ex.: Dormi melhor hoje, fiz os vídeos da lombar..." maxlength="120" />
+
+          <div class="checkin-actions">
+            <button class="btn-app btn-app--solid" id="save-checkin-btn" type="button">Salvar registro</button>
+            <button class="btn-app btn-app--ghost" id="share-evolution-btn" type="button">Compartilhar com a clínica</button>
+          </div>
+        </div>
+
+        <!-- Recent History -->
+        <div class="history-list" id="evolution-history"></div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         TAB 5: CLÍNICA (Profile, Wallet, Fixed QR Plaque, Real Team, Spaces, Guide & LGPD)
+         ============================================================ -->
+    <section class="tab-view" id="tab-clinic" data-tab="clinic" hidden>
+      <div class="tab-pad">
+        <div class="section-label">Perfil &amp; Clínica</div>
+        <h2 class="app-h2">Clínica <em>Desporfisio</em></h2>
+
+        <!-- Patient Profile & Insurance Wallet Form -->
+        <div class="profile-card">
+          <div class="profile-card__head">
+            <img src="./assets/img/logo-desporfisio-light.png" alt="Desporfisio" />
+            <span class="platform-pill" id="platform-pill">Web / PWA</span>
+          </div>
+          <h3>Seus dados e convênio (offline)</h3>
+          <div class="profile-fields">
+            <label>
+              <span>Como prefere ser chamado(a)?</span>
+              <input type="text" id="profile-name" class="app-input" placeholder="Ex.: Ana, Carlos..." maxlength="40" />
+            </label>
+            <label>
+              <span>Convênio ou Particular</span>
+              <input type="text" id="profile-insurance" class="app-input" placeholder="Ex.: Particular, Bradesco, Cassi, Amil..." maxlength="60" />
+            </label>
+            <label>
+              <span>Número da carteirinha / observação</span>
+              <input type="text" id="profile-card-num" class="app-input" placeholder="Opcional — fica salvo só no seu celular" maxlength="50" />
+            </label>
+            <div class="sessions-edit-row">
+              <span>Sessões concluídas no pacote</span>
+              <div class="stepper">
+                <button type="button" id="sess-minus" aria-label="Diminuir sessões">−</button>
+                <strong id="sess-count-display">4 / 10</strong>
+                <button type="button" id="sess-plus" aria-label="Aumentar sessões">+</button>
+              </div>
+            </div>
+          </div>
+          <button class="btn-app btn-app--solid btn-app--full" id="save-profile-btn" type="button">Salvar perfil</button>
+        </div>
+
+        <!-- Reception QR Code Box inside Clinic Tab -->
+        <div class="profile-card">
+          <h3>QR Code fixo para pacientes</h3>
+          <p class="app-sub">Ideal para deixar na recepção ou enviar assim que o paciente concluir o cadastro na clínica.</p>
+          <div class="clinic-qr-actions">
+            <button class="btn-app btn-app--solid" id="clinic-open-qr-btn" type="button">Abrir QR Code fixo</button>
+            <button class="btn-app btn-app--ghost" id="clinic-download-plaque-btn" type="button">Baixar placa PNG</button>
+          </div>
+        </div>
+
+        <!-- Real Team -->
+        <div class="clinic-block">
+          <h3>Nossas Profissionais</h3>
+          <p class="app-sub">Você é atendido por uma equipe fixa de fisioterapeutas qualificadas, reconhecida pelos pacientes como referência em Ceilândia.</p>
+          <div class="clinic-team-grid" id="clinic-team-grid"></div>
+        </div>
+
+        <!-- Real Spaces -->
+        <div class="clinic-block">
+          <h3>Nosso Espaço</h3>
+          <div class="clinic-spaces">
+            <figure>
+              <img src="./assets/img/equipe/espaco-fisio.jpg" alt="Espaço de Fisioterapia Desporfisio" loading="lazy" />
+              <figcaption><strong>Fisioterapia &amp; Reabilitação</strong><span>Espaço amplo para terapia ativa e recuperação.</span></figcaption>
+            </figure>
+            <figure>
+              <img src="./assets/img/equipe/espaco-pilates.jpg" alt="Estúdio de Pilates Desporfisio" loading="lazy" />
+              <figcaption><strong>Estúdio de Pilates Clínico</strong><span>Reformer, Cadillac e acompanhamento individual.</span></figcaption>
+            </figure>
+          </div>
+        </div>
+
+        <!-- Real 5★ Reviews -->
+        <div class="clinic-block">
+          <h3>Avaliações 5★ no Google</h3>
+          <div class="clinic-reviews" id="clinic-reviews"></div>
+        </div>
+
+        <!-- Quick 1st Visit FAQ -->
+        <div class="clinic-block">
+          <h3>Guia da 1ª Sessão</h3>
+          <details class="faq-item" open>
+            <summary>Que roupa devo vestir?</summary>
+            <p>Roupas leves e confortáveis (legging, shorts ou camiseta folgada) e tênis para exercícios ativos.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Preciso de pedido médico?</summary>
+            <p>Para atendimento particular, não é obrigatório. Para convênio médico, verifique a guia necessária pelo nosso WhatsApp.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Fisioterapia dói?</summary>
+            <p>O foco é aliviar a dor com segurança — toda técnica e carga respeita o limite do seu corpo no dia.</p>
+          </details>
+        </div>
+
+        <!-- Location & Direct Contact -->
+        <div class="contact-card">
+          <h3>Onde estamos</h3>
+          <p><strong>QNM 5, Conjunto P, Lote 26 — Setor M (Ceilândia)</strong><br />CEP 72215-066 · Seg a Sex, 07:00 às 18:00</p>
+          <div class="contact-btns">
+            <a href="https://wa.me/5561982801057?text=Ol%C3%A1!%20Estou%20usando%20o%20app%20Desporfisio%20e%20gostaria%20de%20falar%20com%20a%20cl%C3%ADnica." target="_blank" rel="noopener noreferrer" class="btn-app btn-app--solid">WhatsApp (61) 98280-1057</a>
+            <a href="https://www.google.com/maps/search/?api=1&query=QNM+5+Conjunto+P+Lote+26+Ceilandia+Brasilia+DF+72215-066" target="_blank" rel="noopener noreferrer" class="btn-app btn-app--ghost">Abrir no Google Maps</a>
+            <a href="https://www.instagram.com/clinicadesporfisio/" target="_blank" rel="noopener noreferrer" class="btn-app btn-app--ghost">Instagram @clinicadesporfisio</a>
+          </div>
+        </div>
+
+        <!-- App Store / Play Store Required Privacy & Data Controls (LGPD) -->
+        <div class="legal-card">
+          <h4>Privacidade, LGPD &amp; Dados do App</h4>
+          <p>
+            Seus registros de perfil, convênio, exercícios, agendamentos e escala de dor ficam salvos localmente apenas no seu dispositivo. Você tem controle total para apagar tudo a qualquer momento.
+          </p>
+          <div class="legal-btns">
+            <button class="btn-mini" id="open-privacy-btn" type="button">Política de Privacidade</button>
+            <button class="btn-mini btn-mini--danger" id="reset-data-btn" type="button">Apagar meus dados</button>
+          </div>
+          <p class="legal-disclaimer">Versão conceito de demonstração (Capacitor Android/iOS). Não é o aplicativo oficial publicado da marca.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Native-Style Bottom Tab Navigation Bar (Safe-Area Bottom Aware) -->
+  <nav class="tabbar" id="tabbar" aria-label="Navegação do aplicativo">
+    <button class="tabbar__item is-active" type="button" data-tab="home" aria-current="page">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>
+      <span>Painel</span>
+    </button>
+    <button class="tabbar__item" type="button" data-tab="exercises">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+      <span>Exercícios</span>
+      <i class="tab-badge" id="badge-exercises" hidden></i>
+    </button>
+    <button class="tabbar__item" type="button" data-tab="agenda">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+      <span>Agenda</span>
+      <i class="tab-badge" id="badge-agenda" hidden></i>
+    </button>
+    <button class="tabbar__item" type="button" data-tab="evolution">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 6-7"/></svg>
+      <span>Evolução</span>
+    </button>
+    <button class="tabbar__item" type="button" data-tab="clinic">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span>Clínica</span>
+    </button>
+  </nav>
+
+  <!-- ============================================================
+       MODAL 1: FIXED QR CODE FOR INSTANT APP DOWNLOAD + RECEPTION PLAQUE
+       ============================================================ -->
+  <div class="modal-backdrop" id="qr-modal" hidden role="dialog" aria-modal="true" aria-labelledby="qr-modal-title">
+    <div class="modal-sheet modal-sheet--qr">
+      <div class="modal-sheet__head">
+        <div>
+          <span class="modal-kicker">Acesso rápido pós-cadastro</span>
+          <h3 id="qr-modal-title">QR Code fixo · App Desporfisio</h3>
+        </div>
+        <button class="icon-btn icon-btn--dark" id="close-qr-btn" type="button" aria-label="Fechar">✕</button>
+      </div>
+
+      <div class="qr-stage-box">
+        <img src="./assets/img/logo-desporfisio.png" alt="Logo Desporfisio" class="qr-stage-logo" />
+        <canvas id="qr-full-canvas" width="230" height="230" aria-label="QR Code fixo para baixar o app Desporfisio"></canvas>
+        <p class="qr-stage-hint">Aponte a câmera do celular (Android ou iPhone) para baixar o aplicativo imediatamente após o cadastro na recepção.</p>
+      </div>
+
+      <div class="qr-url-row">
+        <label for="qr-url-input">Link fixo do QR Code (redireciona Android / iOS)</label>
+        <div class="qr-url-input-wrap">
+          <input type="url" id="qr-url-input" class="modal-input" value="https://cleyziz1.github.io/desporfisio-app/" />
+          <button class="btn-dark-sm" id="qr-update-btn" type="button">Atualizar</button>
+        </div>
+      </div>
+
+      <div class="qr-modal-actions">
+        <button class="btn-dark-solid" id="download-plaque-btn" type="button">Baixar placa de recepção (PNG)</button>
+        <button class="btn-dark-outline" id="copy-qr-link-btn" type="button">Copiar link</button>
+        <button class="btn-dark-outline" id="share-qr-wa-btn" type="button">Enviar no WhatsApp do paciente</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       MODAL 2: QUICK POST-REGISTRATION PATIENT SETUP (ONBOARDING)
+       ============================================================ -->
+  <div class="modal-backdrop" id="onboarding-modal" hidden role="dialog" aria-modal="true" aria-labelledby="onb-title">
+    <div class="modal-sheet">
+      <div class="modal-sheet__head">
+        <div>
+          <span class="modal-kicker">Configuração em 10 segundos</span>
+          <h3 id="onb-title">Personalize seu App Desporfisio</h3>
+        </div>
+        <button class="icon-btn icon-btn--dark" id="close-onb-btn" type="button" aria-label="Fechar">✕</button>
+      </div>
+      <div class="modal-sheet__body">
+        <label class="modal-label">
+          <span>Código entregue na recepção (opcional · ex.: DESP-1001)</span>
+          <div class="qr-url-input-wrap">
+            <input type="text" id="onb-code" class="modal-input" placeholder="DESP-1001" maxlength="20" />
+            <button class="btn-dark-sm" id="onb-sync-btn" type="button">Sincronizar</button>
+          </div>
+        </label>
+
+        <label class="modal-label">
+          <span>Seu nome</span>
+          <input type="text" id="onb-name" class="modal-input" placeholder="Como a equipe te chama?" maxlength="40" />
+        </label>
+
+        <div class="modal-label">
+          <span>Qual região você vai tratar agora?</span>
+          <div class="onb-focus-grid" id="onb-focus-grid"></div>
+        </div>
+
+        <label class="modal-label">
+          <span>Particular ou Convênio?</span>
+          <input type="text" id="onb-insurance" class="modal-input" placeholder="Ex.: Particular, Bradesco, Cassi..." maxlength="60" />
+        </label>
+
+        <button class="btn-dark-solid btn-dark-full" id="save-onb-btn" type="button">Começar meu acompanhamento</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       MODAL 3: PRIVACY POLICY (LGPD / APP STORE COMPLIANCE)
+       ============================================================ -->
+  <div class="modal-backdrop" id="privacy-modal" hidden role="dialog" aria-modal="true" aria-labelledby="privacy-title">
+    <div class="modal-sheet">
+      <div class="modal-sheet__head">
+        <h3 id="privacy-title">Privacidade &amp; LGPD</h3>
+        <button class="icon-btn icon-btn--dark" id="close-privacy-btn" type="button" aria-label="Fechar">✕</button>
+      </div>
+      <div class="modal-sheet__body">
+        <p><strong>Armazenamento local seguro:</strong> Nesta versão do app Desporfisio, seus dados (nome, convênio, checklist de exercícios, agendamentos e escala de dor) ficam armazenados exclusivamente no seu aparelho.</p>
+        <p><strong>Dados de saúde (LGPD):</strong> Nenhum dado clínico é enviado a terceiros sem sua ação explícita (por exemplo, ao tocar em <em>Compartilhar com a clínica</em> ou <em>Enviar no WhatsApp</em>).</p>
+        <p><strong>Direito de exclusão:</strong> Você pode apagar 100% dos seus dados locais a qualquer instante tocando em <em>Apagar meus dados</em> na aba Clínica.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Native-style Floating Feedback Toast -->
+  <div class="app-toast" id="app-toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
