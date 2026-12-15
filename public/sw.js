@@ -1,8 +1,9 @@
-const CACHE_NAME = "desporfisio-app-v2";
+const CACHE_NAME = "desporfisio-app-v3";
 const CORE_ASSETS = [
   "./",
   "./index.html",
   "./baixar.html",
+  "./baixar.js",
   "./manifest.webmanifest",
   "./icons/icon-192.png",
   "./icons/icon-512.png",

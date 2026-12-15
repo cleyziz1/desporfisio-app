@@ -44,6 +44,39 @@ function timeGreeting() {
   return "Boa noite";
 }
 
+// Strict XSS HTML entity escaper & URL protocol allowlist
+function escapeHtml(value) {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function safeYouTubeUrl(url, fallbackQuery = "exercicio fisioterapia") {
+  try {
+    const u = new URL(String(url || "").trim());
+    const allowed = new Set(["youtube.com", "www.youtube.com", "m.youtube.com", "youtu.be"]);
+    if (u.protocol === "https:" && allowed.has(u.hostname.toLowerCase())) {
+      return u.toString();
+    }
+  } catch {
+    // Fall through to safe search URL
+  }
+  return `https://www.youtube.com/results?search_query=${encodeURIComponent(String(fallbackQuery || "fisioterapia").slice(0, 100))}`;
+}
+
+function safeHttpsUrl(url) {
+  try {
+    const u = new URL(String(url || "").trim());
+    if (u.protocol === "https:" && u.toString().length <= 512) return u.toString();
+  } catch {
+    return null;
+  }
+  return null;
+}
+
 /* ==========================================================================
    APP STATE
    ========================================================================== */
@@ -225,12 +258,13 @@ function renderDashboard() {
   const proto = getActiveProtocol();
   const today = todayKey();
 
-  // Greeting
+  // Greeting (escaped against DOM XSS)
   const helloEl = document.getElementById("greeting-hello");
   if (helloEl) {
     const greet = timeGreeting();
-    helloEl.innerHTML = state.profile.name
-      ? `${greet}, ${state.profile.name}! Como está seu <em>corpo hoje</em>?`
+    const safeName = state.profile.name ? escapeHtml(state.profile.name.slice(0, 60)) : "";
+    helloEl.innerHTML = safeName
+      ? `${greet}, ${safeName}! Como está seu <em>corpo hoje</em>?`
       : `${greet}! Como está seu <em>corpo hoje</em>?`;
   }
 
@@ -284,12 +318,13 @@ function renderDashboard() {
   const nextBox = document.getElementById("dash-next-ex");
   if (nextBox) {
     if (nextEx) {
+      const safeYt = escapeHtml(safeYouTubeUrl(nextEx.youtubeUrl, nextEx.name));
       nextBox.innerHTML = `
-        <span class="next-ex-box__kicker">Próximo movimento · ${nextEx.prescription}</span>
-        <h4>${nextEx.name}</h4>
-        <p>${nextEx.benefit}</p>
+        <span class="next-ex-box__kicker">Próximo movimento · ${escapeHtml(nextEx.prescription)}</span>
+        <h4>${escapeHtml(nextEx.name)}</h4>
+        <p>${escapeHtml(nextEx.benefit)}</p>
         <div class="next-ex-box__btns">
-          <a href="${nextEx.youtubeUrl}" target="_blank" rel="noopener noreferrer" class="yt-btn yt-btn--compact">
+          <a href="${safeYt}" target="_blank" rel="noopener noreferrer" class="yt-btn yt-btn--compact">
             ▶ Ver no YouTube
           </a>
           <button class="btn-app btn-app--solid" type="button" id="dash-go-ex">Abrir rotina</button>
@@ -437,9 +472,12 @@ qrModal?.addEventListener("click", (e) => {
 });
 
 document.getElementById("qr-update-btn")?.addEventListener("click", async () => {
-  const val = qrUrlInput?.value.trim();
-  if (!val) return;
-  state.qrUrl = val;
+  const safeVal = safeHttpsUrl(qrUrlInput?.value);
+  if (!safeVal) {
+    showToast("Informe um link HTTPS válido (https://...).");
+    return;
+  }
+  state.qrUrl = safeVal;
   await saveStored("qrUrl", state.qrUrl);
   await refreshAllQrCanvases();
   hapticSuccess();
@@ -646,26 +684,30 @@ function renderExercisesUI() {
     .map((ex) => {
       const done = state.doneExercises[ex.id] === today;
       const running = state.activeTimer && state.activeTimer.id === ex.id;
-      const timerLabel = running ? `⏱ ${state.activeTimer.remaining}s (Pausar)` : `Cronômetro ${ex.durationSec}s`;
-      const stepsHtml = ex.steps.map((s) => `<li>${s}</li>`).join("");
+      const durSec = clamp(parseInt(ex.durationSec, 10) || 30, 5, 600);
+      const timerLabel = running ? `⏱ ${state.activeTimer.remaining}s (Pausar)` : `Cronômetro ${durSec}s`;
+      const stepsHtml = (Array.isArray(ex.steps) ? ex.steps : []).map((s) => `<li>${escapeHtml(s)}</li>`).join("");
+      const safeId = escapeHtml(ex.id);
+      const safeName = escapeHtml(ex.name);
+      const safeYt = escapeHtml(safeYouTubeUrl(ex.youtubeUrl, ex.name));
       return `
         <article class="ex-card ${done ? "is-done" : ""}">
           <div class="ex-card__top">
             <div>
-              <span class="ex-card__pos">📍 ${ex.position}</span>
-              <h3>${ex.name}</h3>
-              <p class="ex-card__benefit">${ex.benefit}</p>
-              <span class="ex-card__rx">${ex.prescription}</span>
+              <span class="ex-card__pos">📍 ${escapeHtml(ex.position)}</span>
+              <h3>${safeName}</h3>
+              <p class="ex-card__benefit">${escapeHtml(ex.benefit)}</p>
+              <span class="ex-card__rx">${escapeHtml(ex.prescription)}</span>
             </div>
-            <button class="ex-check" type="button" data-toggle-ex="${ex.id}" aria-label="Marcar ${ex.name} como concluído">
+            <button class="ex-check" type="button" data-toggle-ex="${safeId}" aria-label="Marcar ${safeName} como concluído">
               ${done ? "✓" : ""}
             </button>
           </div>
 
-          <a href="${ex.youtubeUrl}" target="_blank" rel="noopener noreferrer" class="yt-btn">
+          <a href="${safeYt}" target="_blank" rel="noopener noreferrer" class="yt-btn">
             <span class="yt-btn__left">
               <span class="yt-play-badge" aria-hidden="true">▶</span>
-              <span>${ex.youtubeLabel}</span>
+              <span>${escapeHtml(ex.youtubeLabel || "Ver como fazer no YouTube")}</span>
             </span>
             <span aria-hidden="true">↗</span>
           </a>
@@ -673,8 +715,8 @@ function renderExercisesUI() {
           <ol class="ex-steps">${stepsHtml}</ol>
 
           <div class="ex-card__foot">
-            <span class="ex-cue">⚠️ ${ex.safety}</span>
-            <button class="ex-timer-btn ${running ? "is-running" : ""}" type="button" data-timer-ex="${ex.id}" data-sec="${ex.durationSec}">
+            <span class="ex-cue">⚠️ ${escapeHtml(ex.safety)}</span>
+            <button class="ex-timer-btn ${running ? "is-running" : ""}" type="button" data-timer-ex="${safeId}" data-sec="${durSec}">
               ${timerLabel}
             </button>
           </div>
@@ -894,17 +936,17 @@ function renderAppointmentsList() {
   listEl.innerHTML = state.appointments
     .map((a) => {
       const waMsg = `Olá! Gostaria de confirmar meu agendamento pelo app Desporfisio: ${a.service} com ${a.pro} (${a.mode}) em ${a.day} às ${a.slot}.${state.profile.name ? " Paciente: " + state.profile.name : ""}`;
-      const waHref = `https://wa.me/${CLINIC.whatsappNumber}?text=${encodeURIComponent(waMsg)}`;
+      const waHref = escapeHtml(`https://wa.me/${CLINIC.whatsappNumber}?text=${encodeURIComponent(waMsg)}`);
       return `
         <article class="appt-card">
           <div class="appt-card__top">
-            <strong>${a.service}</strong>
-            <span>${a.day} · ${a.slot}</span>
+            <strong>${escapeHtml(a.service)}</strong>
+            <span>${escapeHtml(a.day)} · ${escapeHtml(a.slot)}</span>
           </div>
-          <p>Profissional: ${a.pro} · Modalidade: ${a.mode}</p>
+          <p>Profissional: ${escapeHtml(a.pro)} · Modalidade: ${escapeHtml(a.mode)}</p>
           <div class="appt-card__actions">
             <a href="${waHref}" target="_blank" rel="noopener noreferrer" class="btn-mini">Confirmar no WhatsApp</a>
-            <button class="btn-mini btn-mini--danger" type="button" data-cancel-appt="${a.id}">Cancelar</button>
+            <button class="btn-mini btn-mini--danger" type="button" data-cancel-appt="${escapeHtml(a.id)}">Cancelar</button>
           </div>
         </article>
       `;
@@ -1029,7 +1071,7 @@ function renderEvolutionUI() {
       .map(
         (p) => `
         <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="5" fill="#FFFFFF" stroke="#8BF6E7" stroke-width="2.5" />
-        <text x="${p.x.toFixed(1)}" y="${H - 8}" text-anchor="middle" fill="rgba(255,255,255,0.72)" font-size="9">${p.l.date}</text>
+        <text x="${p.x.toFixed(1)}" y="${H - 8}" text-anchor="middle" fill="rgba(255,255,255,0.72)" font-size="9">${escapeHtml(p.l.date)}</text>
       `
       )
       .join("");
@@ -1056,10 +1098,10 @@ function renderEvolutionUI() {
         (l) => `
         <article class="hist-item">
           <div class="hist-item__top">
-            <strong>${l.date} · Dor ${l.pain}/10</strong>
-            <span>${l.mood}</span>
+            <strong>${escapeHtml(l.date)} · Dor ${clamp(Number(l.pain) || 0, 0, 10)}/10</strong>
+            <span>${escapeHtml(l.mood)}</span>
           </div>
-          <p>${l.note || "Check-in registrado no app Desporfisio."}</p>
+          <p>${escapeHtml(l.note || "Check-in registrado no app Desporfisio.")}</p>
         </article>
       `
       )
@@ -1173,10 +1215,10 @@ document.getElementById("sess-plus")?.addEventListener("click", () => {
 });
 
 document.getElementById("save-profile-btn")?.addEventListener("click", async () => {
-  state.profile.name = document.getElementById("profile-name")?.value.trim() || "";
-  state.profile.goal = document.getElementById("profile-goal")?.value.trim() || "";
-  state.profile.insurance = document.getElementById("profile-insurance")?.value.trim() || "Particular";
-  state.profile.cardNum = document.getElementById("profile-card-num")?.value.trim() || "";
+  state.profile.name = (document.getElementById("profile-name")?.value.trim() || "").slice(0, 80);
+  state.profile.goal = (document.getElementById("profile-goal")?.value.trim() || "").slice(0, 140);
+  state.profile.insurance = (document.getElementById("profile-insurance")?.value.trim() || "Particular").slice(0, 80);
+  state.profile.cardNum = (document.getElementById("profile-card-num")?.value.trim() || "").slice(0, 60);
   await saveStored("profile", state.profile);
   hapticSuccess();
   renderDashboard();
