@@ -238,6 +238,45 @@ button,
   gap: 16px;
 }
 
+.install-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 15px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, rgba(139, 246, 231, 0.22), rgba(7, 45, 42, 0.72));
+  border: 1px solid rgba(139, 246, 231, 0.48);
+}
+
+.install-banner[hidden] {
+  display: none !important;
+}
+
+.install-banner strong {
+  display: block;
+  font-size: 0.86rem;
+  color: #ffffff;
+}
+
+.install-banner span {
+  display: block;
+  font-size: 0.74rem;
+  color: rgba(235, 255, 250, 0.84);
+}
+
+.btn-install-now {
+  flex-shrink: 0;
+  padding: 9px 15px;
+  border-radius: 999px;
+  border: none;
+  background: #8bf6e7;
+  color: #053831;
+  font-weight: 800;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
 .section-label {
   font-family: var(--font-display);
   font-size: 0.7rem;

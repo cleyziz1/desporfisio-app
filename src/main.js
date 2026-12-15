@@ -1246,4 +1246,58 @@ async function boot() {
   requestAnimationFrame(tick);
 }
 
+/* ==========================================================================
+   PWA SERVICE WORKER + 1-TAP EASY INSTALL BANNER (Zero GitHub / Zero Jargon!)
+   ========================================================================== */
+if ("serviceWorker" in navigator && !location.protocol.startsWith("capacitor")) {
+  navigator.serviceWorker.register("./sw.js").catch(() => {});
+}
+
+const isStandalone =
+  window.matchMedia("(display-mode: standalone)").matches ||
+  window.navigator.standalone === true ||
+  platformName === "android" ||
+  platformName === "ios";
+
+const installBanner = document.getElementById("install-banner");
+const installBannerBtn = document.getElementById("install-banner-btn");
+const installBannerSub = document.getElementById("install-banner-sub");
+let deferredInstallPrompt = null;
+
+if (!isStandalone && installBanner) {
+  const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent || "");
+  if (isIOS) {
+    installBanner.hidden = false;
+    if (installBannerSub) {
+      installBannerSub.textContent = "Toque em Compartilhar (⬆️) → Adicionar à Tela de Início.";
+    }
+    if (installBannerBtn) installBannerBtn.textContent = "Ver passo";
+  }
+
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    installBanner.hidden = false;
+    if (installBannerSub) {
+      installBannerSub.textContent = "Instale em 1 toque — abre igual aplicativo normal com a logo da clínica.";
+    }
+    if (installBannerBtn) installBannerBtn.textContent = "Instalar";
+  });
+
+  installBannerBtn?.addEventListener("click", async () => {
+    if (deferredInstallPrompt) {
+      deferredInstallPrompt.prompt();
+      const res = await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      if (res.outcome === "accepted") {
+        installBanner.hidden = true;
+        hapticSuccess();
+        showToast("App Desporfisio instalado na tela inicial!");
+      }
+    } else {
+      window.location.href = "./baixar.html";
+    }
+  });
+}
+
 boot();

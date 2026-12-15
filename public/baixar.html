@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Instalar App Desporfisio — Fácil e Grátis</title>
+  <meta name="description" content="Instale o App do Paciente da Clínica de Reabilitação Desporfisio em poucos segundos no seu Android ou iPhone." />
+  <meta name="theme-color" content="#0E7C72" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/png" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/icon-512.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --teal: #0e7c72;
+      --deep: #063834;
+      --mint: #8bf6e7;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      min-height: 100svh;
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      color: #f4fffd;
+      background: radial-gradient(circle at top right, #149689, var(--deep) 70%);
+      display: flex;
+      justify-content: center;
+      padding: 20px 16px 40px;
+    }
+    .shell { width: min(460px, 100%); display: flex; flex-direction: column; gap: 16px; }
+    .hero {
+      padding: 26px 22px 24px;
+      border-radius: 30px;
+      background: rgba(255, 255, 255, 0.11);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      backdrop-filter: blur(16px);
+      text-align: center;
+      box-shadow: 0 24px 56px rgba(0, 0, 0, 0.24);
+    }
+    .logo { height: 50px; margin: 0 auto 14px; display: block; }
+    .kicker {
+      display: inline-block; padding: 5px 12px; border-radius: 999px;
+      background: rgba(139, 246, 231, 0.18); color: var(--mint);
+      font-size: 0.72rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-family: "Syne", sans-serif;
+      font-size: clamp(1.5rem, 6vw, 1.9rem);
+      line-height: 1.12;
+    }
+    .lead { margin: 0 0 18px; font-size: 0.92rem; color: rgba(240, 255, 252, 0.86); line-height: 1.5; }
+    .perks {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 20px;
+    }
+    .perk {
+      padding: 10px 6px; border-radius: 16px; background: rgba(0, 0, 0, 0.2);
+      font-size: 0.74rem; font-weight: 700; line-height: 1.25;
+    }
+    .perk strong { display: block; font-size: 1.1rem; margin-bottom: 3px; }
+    .btn {
+      width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px;
+      padding: 16px 18px; border-radius: 999px; font-size: 0.96rem; font-weight: 800;
+      border: none; cursor: pointer; text-decoration: none;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary {
+      background: #ffffff; color: #063d36;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.22);
+    }
+    .btn-mint {
+      background: var(--mint); color: #043630;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.18);
+    }
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.12); color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.3); font-weight: 700; font-size: 0.86rem; padding: 13px 16px;
+    }
+    .btn-stack { display: grid; gap: 10px; }
+    .card {
+      padding: 20px 18px; border-radius: 26px;
+      background: rgba(5, 28, 30, 0.62); border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+    .card h2 {
+      margin: 0 0 12px; font-family: "Syne", sans-serif; font-size: 1.06rem;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+    .steps li {
+      display: grid; grid-template-columns: 30px 1fr; gap: 10px; align-items: start;
+      padding: 10px 12px; border-radius: 15px; background: rgba(255, 255, 255, 0.07);
+      font-size: 0.85rem; line-height: 1.42;
+    }
+    .num {
+      width: 28px; height: 28px; border-radius: 50%; background: var(--mint); color: #043630;
+      font-weight: 800; font-size: 0.84rem; display: grid; place-items: center;
+    }
+    .badge-device {
+      display: inline-block; margin-bottom: 12px; padding: 5px 12px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14); font-size: 0.78rem; font-weight: 700;
+    }
+    .help-foot {
+      text-align: center; font-size: 0.8rem; color: rgba(235, 255, 250, 0.82); padding: 6px;
+    }
+    .help-foot a { color: var(--mint); font-weight: 700; text-decoration: underline; }
+    .hidden { display: none !important; }
+    .status-note {
+      margin-top: 10px; padding: 10px 12px; border-radius: 14px;
+      background: rgba(139, 246, 231, 0.16); color: var(--mint);
+      font-size: 0.8rem; font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <section class="hero">
+      <img src="./assets/img/logo-desporfisio-light.png" alt="Logo Clínica Desporfisio" class="logo" />
+      <span class="kicker">Grátis · Para Pacientes</span>
+      <h1>Instale o App da Desporfisio</h1>
+      <p class="lead">
+        Acompanhe seus exercícios em vídeo no YouTube, marque suas sessões e registre sua melhora direto no celular.
+      </p>
+
+      <div class="perks">
+        <div class="perk"><strong>▶</strong>Vídeos fáceis de fazer</div>
+        <div class="perk"><strong>⏱</strong>Cronômetro guiado</div>
+        <div class="perk"><strong>📅</strong>Agenda e lembretes</div>
+      </div>
+
+      <div class="badge-device" id="device-badge">Detectando seu celular...</div>
+
+      <!-- Primary smart actions tailored to Android / iPhone / Desktop -->
+      <div class="btn-stack">
+        <!-- 1-Tap Native Browser Install (Appears automatically on Android Chrome when ready — zero warning!) -->
+        <button class="btn btn-mint hidden" id="btn-one-tap-install" type="button">
+          ✨ Instalar App agora (1 toque)
+        </button>
+
+        <!-- Direct App Open (Works instantly on iPhone, Android, and PC!) -->
+        <a class="btn btn-primary" id="btn-open-app" href="./index.html">
+          Abrir o App Desporfisio agora →
+        </a>
+
+        <!-- Direct Android APK Download (zero GitHub screen — downloads file directly!) -->
+        <a class="btn btn-ghost" id="btn-apk-download" href="https://github.com/cleyziz1/desporfisio-app/releases/download/v1.0.0/desporfisio-android.apk">
+          ⬇ Baixar instalador completo para Android (12 MB)
+        </a>
+      </div>
+
+      <div class="status-note hidden" id="install-status"></div>
+    </section>
+
+    <!-- ANDROID SIMPLE VISUAL GUIDE -->
+    <section class="card" id="guide-android">
+      <h2>📱 Como colocar o ícone no Android (10 segundos)</h2>
+      <ol class="steps">
+        <li>
+          <span class="num">1</span>
+          <div><strong>Jeito mais fácil (sem baixar arquivo):</strong> toque em <strong>Abrir o App Desporfisio agora</strong> acima e depois toque no botão <strong>Instalar App</strong> (ou nos 3 pontinhos <strong>⋮ → Instalar aplicativo</strong>).</div>
+        </li>
+        <li>
+          <span class="num">2</span>
+          <div><strong>Se baixou o instalador Android:</strong> quando terminar de baixar, toque em <strong>Abrir</strong> lá em cima na notificação e toque em <strong>Instalar</strong>.</div>
+        </li>
+        <li>
+          <span class="num">3</span>
+          <div>Pronto! O ícone verde da <strong>Desporfisio</strong> aparece na tela do seu celular como qualquer outro aplicativo.</div>
+        </li>
+      </ol>
+    </section>
+
+    <!-- IPHONE SIMPLE VISUAL GUIDE -->
+    <section class="card" id="guide-ios">
+      <h2>🍎 Como colocar o ícone no iPhone (10 segundos)</h2>
+      <ol class="steps">
+        <li>
+          <span class="num">1</span>
+          <div>Abra este link no <strong>Safari</strong> (navegador padrão do iPhone) e toque em <strong>Abrir o App Desporfisio agora</strong>.</div>
+        </li>
+        <li>
+          <span class="num">2</span>
+          <div>Toque no botão de <strong>Compartilhar (⬆️)</strong> na barra de baixo da tela.</div>
+        </li>
+        <li>
+          <span class="num">3</span>
+          <div>Role um pouco para baixo, toque em <strong>“Adicionar à Tela de Início”</strong> e depois em <strong>“Adicionar”</strong>. Pronto!</div>
+        </li>
+      </ol>
+    </section>
+
+    <footer class="help-foot">
+      Precisa de ajuda para instalar? Mostre na recepção ou chame no
+      <a href="https://wa.me/5561982801057?text=Ol%C3%A1!%20Preciso%20de%20ajuda%20para%20instalar%20o%20App%20Desporfisio." target="_blank" rel="noopener noreferrer">WhatsApp (61) 98280-1057</a>.
+      <br /><br />
+      <small>App conceito para demonstração · Clínica de Reabilitação Desporfisio · Ceilândia</small>
+    </footer>
+  </main>
+
+  <script>
+    // Register Service Worker so Android Chrome offers native 1-tap install!
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+
+    const ua = navigator.userAgent || "";
+    const isAndroid = /Android/i.test(ua);
+    const isIOS = /iPhone|iPad|iPod/i.test(ua);
+
+    const badge = document.getElementById("device-badge");
+    const guideAndroid = document.getElementById("guide-android");
+    const guideIos = document.getElementById("guide-ios");
+    const btnApk = document.getElementById("btn-apk-download");
+    const btnOneTap = document.getElementById("btn-one-tap-install");
+    const statusNote = document.getElementById("install-status");
+
+    if (isIOS) {
+      badge.textContent = "🍎 iPhone detectado · Instalação rápida pelo Safari";
+      guideAndroid.classList.add("hidden");
+      btnApk.classList.add("hidden");
+    } else if (isAndroid) {
+      badge.textContent = "📱 Android detectado · Pronto para instalar";
+      guideIos.classList.add("hidden");
+    } else {
+      badge.textContent = "💻 Computador · Funciona no Android e no iPhone";
+    }
+
+    // Native 1-Tap Chrome Install Prompt
+    let deferredPrompt = null;
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      btnOneTap.classList.remove("hidden");
+    });
+
+    btnOneTap.addEventListener("click", async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      const choice = await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      if (choice.outcome === "accepted") {
+        btnOneTap.classList.add("hidden");
+        statusNote.textContent = "✓ App Desporfisio instalado! Já está na tela inicial do seu celular.";
+        statusNote.classList.remove("hidden");
+      }
+    });
+
+    btnApk.addEventListener("click", () => {
+      statusNote.textContent = "⬇ Download iniciado! Assim que acabar, toque em 'Abrir' na barra superior e depois em 'Instalar'.";
+      statusNote.classList.remove("hidden");
+    });
+  </script>
+</body>
+</html>

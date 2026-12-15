@@ -76,6 +76,15 @@
     <section class="tab-view is-active" id="tab-home" data-tab="home">
       <div class="tab-pad dashboard-stack">
 
+        <!-- 0. Smart 1-Tap Install Banner (auto-hides once installed as app or running inside Android/iOS APK!) -->
+        <div class="install-banner" id="install-banner" hidden>
+          <div>
+            <strong>Coloque o App na sua tela inicial</strong>
+            <span id="install-banner-sub">Abre em tela cheia com a logo da Desporfisio — sem ocupar espaço.</span>
+          </div>
+          <button class="btn-install-now" id="install-banner-btn" type="button">Instalar</button>
+        </div>
+
         <!-- 1. Personalized Time Greeting + Patient Setup Button -->
         <div class="dash-greeting">
           <div>
@@ -547,7 +556,7 @@
       <div class="qr-url-row">
         <label for="qr-url-input">Link fixo do QR Code (redireciona Android / iOS)</label>
         <div class="qr-url-input-wrap">
-          <input type="url" id="qr-url-input" class="modal-input" value="https://cleyziz1.github.io/desporfisio-app/" />
+          <input type="url" id="qr-url-input" class="modal-input" value="https://cleyziz1.github.io/desporfisio-app/baixar.html" />
           <button class="btn-dark-sm" id="qr-update-btn" type="button">Atualizar</button>
         </div>
       </div>
