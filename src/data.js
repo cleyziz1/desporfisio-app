@@ -14,8 +14,8 @@ export const CLINIC = {
   instagram: "https://www.instagram.com/clinicadesporfisio/",
   facebook: "https://www.facebook.com/506635739383697",
   officialSite: "https://clinicadesporfisio.com.br/",
-  // Fixed smart-install URL printed on reception QR plaque (zero-jargon patient install page!)
-  appDownloadUrl: "https://cleyziz1.github.io/desporfisio-app/baixar.html",
+  // Fixed smart-install URL printed on reception QR plaque (clean Desporfisio URL — future Option 1: app.clinicadesporfisio.com.br)
+  appDownloadUrl: "https://desporfisio-app.pages.dev/baixar.html",
   mapsUrl:
     "https://www.google.com/maps/search/?api=1&query=QNM+5+Conjunto+P+Lote+26+Ceilandia+Brasilia+DF+72215-066",
 };
