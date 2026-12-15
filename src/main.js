@@ -64,6 +64,7 @@ const state = {
   profile: {
     accessCode: "",
     name: "",
+    goal: "",
     insurance: "Particular",
     cardNum: "",
     sessionsDone: 4,
@@ -1106,14 +1107,24 @@ document.getElementById("share-evolution-btn")?.addEventListener("click", async 
 function renderClinicUI() {
   const pill = document.getElementById("platform-pill");
   if (pill) {
-    const labels = { ios: "iOS Nativo", android: "Android Nativo", web: "Web / PWA" };
-    pill.textContent = labels[platformName] || "Capacitor App";
+    const labels = { ios: "iPhone App", android: "Android App", web: "App Desporfisio" };
+    pill.textContent = state.profile.accessCode || labels[platformName] || "App Desporfisio";
   }
 
+  const profSess = document.getElementById("prof-kpi-sessions");
+  const profEx = document.getElementById("prof-kpi-ex");
+  const profPain = document.getElementById("prof-kpi-pain");
+  if (profSess) profSess.textContent = `${state.profile.sessionsDone}/${state.profile.sessionsTotal}`;
+  if (profEx) profEx.textContent = String(getTotalDoneToday());
+  const latestP = state.evolutionLogs[state.evolutionLogs.length - 1]?.pain ?? 2;
+  if (profPain) profPain.textContent = `${latestP}/10`;
+
   const nameInput = document.getElementById("profile-name");
+  const goalInput = document.getElementById("profile-goal");
   const insInput = document.getElementById("profile-insurance");
   const cardInput = document.getElementById("profile-card-num");
   if (nameInput) nameInput.value = state.profile.name || "";
+  if (goalInput) goalInput.value = state.profile.goal || "";
   if (insInput) insInput.value = state.profile.insurance || "";
   if (cardInput) cardInput.value = state.profile.cardNum || "";
   const sessDisp = document.getElementById("sess-count-display");
@@ -1163,13 +1174,14 @@ document.getElementById("sess-plus")?.addEventListener("click", () => {
 
 document.getElementById("save-profile-btn")?.addEventListener("click", async () => {
   state.profile.name = document.getElementById("profile-name")?.value.trim() || "";
+  state.profile.goal = document.getElementById("profile-goal")?.value.trim() || "";
   state.profile.insurance = document.getElementById("profile-insurance")?.value.trim() || "Particular";
   state.profile.cardNum = document.getElementById("profile-card-num")?.value.trim() || "";
   await saveStored("profile", state.profile);
   hapticSuccess();
   renderDashboard();
   renderClinicUI();
-  showToast("Perfil e convênio salvos no aparelho!");
+  showToast("Seus dados foram salvos!");
 });
 
 const privacyModal = document.getElementById("privacy-modal");

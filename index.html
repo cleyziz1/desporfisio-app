@@ -188,11 +188,11 @@
           </div>
         </article>
 
-        <!-- 6. OFFLINE PATIENT WALLET (Health Insurance Card + Session Prep Checklist) -->
+        <!-- 6. PATIENT WALLET (Health Insurance Card + Session Prep Checklist) -->
         <article class="dash-card">
           <div class="dash-card__head">
             <div>
-              <span class="section-label">Carteira offline</span>
+              <span class="section-label">Sua carteira</span>
               <h3>Convênio &amp; Checklist da sessão</h3>
             </div>
             <button class="link-mini" type="button" data-jump-tab="clinic">Editar →</button>
@@ -232,6 +232,7 @@
         </article>
 
         <!-- Subtle Brand Footer -->
+        <!-- TODO_REMOVER_CONCEITO: Remover "App conceito para demonstração" ao oficializar -->
         <footer class="dash-footer">
           <img src="./assets/img/logo-desporfisio-light.png" alt="Desporfisio" />
           <p>Movimento hoje, mais vida sempre! · App conceito para demonstração (Android &amp; iOS via Capacitor).</p>
@@ -387,24 +388,44 @@
     </section>
 
     <!-- ============================================================
-         TAB 5: CLÍNICA (Profile, Wallet, Fixed QR Plaque, Real Team, Spaces, Guide & LGPD)
+         TAB 5: MEU PERFIL (Patient-first profile, plan summary, reminders, LGPD + Clinic info below)
          ============================================================ -->
     <section class="tab-view" id="tab-clinic" data-tab="clinic" hidden>
       <div class="tab-pad">
-        <div class="section-label">Perfil &amp; Clínica</div>
-        <h2 class="app-h2">Clínica <em>Desporfisio</em></h2>
+        <div class="section-label">Área do paciente</div>
+        <h2 class="app-h2">Meu <em>Perfil</em></h2>
 
-        <!-- Patient Profile & Insurance Wallet Form -->
+        <!-- Patient Personal Summary Strip -->
+        <div class="kpi-row">
+          <div class="kpi-box">
+            <span>Sessões</span>
+            <strong id="prof-kpi-sessions">4/10</strong>
+          </div>
+          <div class="kpi-box">
+            <span>Exercícios hoje</span>
+            <strong id="prof-kpi-ex">0</strong>
+          </div>
+          <div class="kpi-box">
+            <span>Dor atual</span>
+            <strong id="prof-kpi-pain">2/10</strong>
+          </div>
+        </div>
+
+        <!-- Patient Profile & Insurance Form -->
         <div class="profile-card">
           <div class="profile-card__head">
             <img src="./assets/img/logo-desporfisio-light.png" alt="Desporfisio" />
-            <span class="platform-pill" id="platform-pill">Web / PWA</span>
+            <span class="platform-pill" id="platform-pill">App Desporfisio</span>
           </div>
-          <h3>Seus dados e convênio (offline)</h3>
+          <h3>Seus dados e convênio</h3>
           <div class="profile-fields">
             <label>
               <span>Como prefere ser chamado(a)?</span>
               <input type="text" id="profile-name" class="app-input" placeholder="Ex.: Ana, Carlos..." maxlength="40" />
+            </label>
+            <label>
+              <span>Seu principal objetivo na fisioterapia</span>
+              <input type="text" id="profile-goal" class="app-input" placeholder="Ex.: Aliviar dor na lombar, voltar a correr..." maxlength="80" />
             </label>
             <label>
               <span>Convênio ou Particular</span>
@@ -412,7 +433,7 @@
             </label>
             <label>
               <span>Número da carteirinha / observação</span>
-              <input type="text" id="profile-card-num" class="app-input" placeholder="Opcional — fica salvo só no seu celular" maxlength="50" />
+              <input type="text" id="profile-card-num" class="app-input" placeholder="Opcional — salvo com segurança no seu aparelho" maxlength="50" />
             </label>
             <div class="sessions-edit-row">
               <span>Sessões concluídas no pacote</span>
@@ -423,50 +444,22 @@
               </div>
             </div>
           </div>
-          <button class="btn-app btn-app--solid btn-app--full" id="save-profile-btn" type="button">Salvar perfil</button>
+          <button class="btn-app btn-app--solid btn-app--full" id="save-profile-btn" type="button">Salvar meus dados</button>
         </div>
 
-        <!-- Reception QR Code Box inside Clinic Tab -->
+        <!-- Quick Patient Shortcuts: Clinic Code Sync, Reminders & App QR Code -->
         <div class="profile-card">
-          <h3>QR Code fixo para pacientes</h3>
-          <p class="app-sub">Ideal para deixar na recepção ou enviar assim que o paciente concluir o cadastro na clínica.</p>
+          <h3>Acesso, Lembretes &amp; QR Code</h3>
+          <p class="app-sub">Vincule o código entregue na recepção ou compartilhe o QR Code fixo do app.</p>
           <div class="clinic-qr-actions">
             <button class="btn-app btn-app--solid" id="clinic-open-qr-btn" type="button">Abrir QR Code fixo</button>
             <button class="btn-app btn-app--ghost" id="clinic-download-plaque-btn" type="button">Baixar placa PNG</button>
           </div>
         </div>
 
-        <!-- Real Team -->
-        <div class="clinic-block">
-          <h3>Nossas Profissionais</h3>
-          <p class="app-sub">Você é atendido por uma equipe fixa de fisioterapeutas qualificadas, reconhecida pelos pacientes como referência em Ceilândia.</p>
-          <div class="clinic-team-grid" id="clinic-team-grid"></div>
-        </div>
-
-        <!-- Real Spaces -->
-        <div class="clinic-block">
-          <h3>Nosso Espaço</h3>
-          <div class="clinic-spaces">
-            <figure>
-              <img src="./assets/img/equipe/espaco-fisio.jpg" alt="Espaço de Fisioterapia Desporfisio" loading="lazy" />
-              <figcaption><strong>Fisioterapia &amp; Reabilitação</strong><span>Espaço amplo para terapia ativa e recuperação.</span></figcaption>
-            </figure>
-            <figure>
-              <img src="./assets/img/equipe/espaco-pilates.jpg" alt="Estúdio de Pilates Desporfisio" loading="lazy" />
-              <figcaption><strong>Estúdio de Pilates Clínico</strong><span>Reformer, Cadillac e acompanhamento individual.</span></figcaption>
-            </figure>
-          </div>
-        </div>
-
-        <!-- Real 5★ Reviews -->
-        <div class="clinic-block">
-          <h3>Avaliações 5★ no Google</h3>
-          <div class="clinic-reviews" id="clinic-reviews"></div>
-        </div>
-
         <!-- Quick 1st Visit FAQ -->
         <div class="clinic-block">
-          <h3>Guia da 1ª Sessão</h3>
+          <h3>Dúvidas rápidas sobre suas sessões</h3>
           <details class="faq-item" open>
             <summary>Que roupa devo vestir?</summary>
             <p>Roupas leves e confortáveis (legging, shorts ou camiseta folgada) e tênis para exercícios ativos.</p>
@@ -481,22 +474,44 @@
           </details>
         </div>
 
-        <!-- Location & Direct Contact -->
-        <div class="contact-card">
-          <h3>Onde estamos</h3>
-          <p><strong>QNM 5, Conjunto P, Lote 26 — Setor M (Ceilândia)</strong><br />CEP 72215-066 · Seg a Sex, 07:00 às 18:00</p>
-          <div class="contact-btns">
-            <a href="https://wa.me/5561982801057?text=Ol%C3%A1!%20Estou%20usando%20o%20app%20Desporfisio%20e%20gostaria%20de%20falar%20com%20a%20cl%C3%ADnica." target="_blank" rel="noopener noreferrer" class="btn-app btn-app--solid">WhatsApp (61) 98280-1057</a>
-            <a href="https://www.google.com/maps/search/?api=1&query=QNM+5+Conjunto+P+Lote+26+Ceilandia+Brasilia+DF+72215-066" target="_blank" rel="noopener noreferrer" class="btn-app btn-app--ghost">Abrir no Google Maps</a>
-            <a href="https://www.instagram.com/clinicadesporfisio/" target="_blank" rel="noopener noreferrer" class="btn-app btn-app--ghost">Instagram @clinicadesporfisio</a>
+        <!-- Clinic Info neatly grouped below the patient's own profile -->
+        <details class="clinic-details-card">
+          <summary>Sobre a Clínica Desporfisio, Equipe &amp; Endereço</summary>
+          <div class="clinic-details-body">
+            <p class="app-sub">Você é atendido por uma equipe fixa de fisioterapeutas qualificadas, reconhecida pelos pacientes como referência em Ceilândia.</p>
+            <div class="clinic-team-grid" id="clinic-team-grid"></div>
+
+            <div class="clinic-spaces" style="margin-top:16px;">
+              <figure>
+                <img src="./assets/img/equipe/espaco-fisio.jpg" alt="Espaço de Fisioterapia Desporfisio" loading="lazy" />
+                <figcaption><strong>Fisioterapia &amp; Reabilitação</strong><span>Espaço amplo para terapia ativa e recuperação.</span></figcaption>
+              </figure>
+              <figure>
+                <img src="./assets/img/equipe/espaco-pilates.jpg" alt="Estúdio de Pilates Desporfisio" loading="lazy" />
+                <figcaption><strong>Estúdio de Pilates Clínico</strong><span>Reformer, Cadillac e acompanhamento individual.</span></figcaption>
+              </figure>
+            </div>
+
+            <div class="clinic-reviews" id="clinic-reviews" style="margin-top:16px;"></div>
+
+            <div class="contact-card" style="margin-top:16px; margin-bottom:0;">
+              <h3>Onde estamos</h3>
+              <p><strong>QNM 5, Conjunto P, Lote 26 — Setor M (Ceilândia)</strong><br />CEP 72215-066 · Seg a Sex, 07:00 às 18:00</p>
+              <div class="contact-btns">
+                <a href="https://wa.me/5561982801057?text=Ol%C3%A1!%20Estou%20usando%20o%20app%20Desporfisio%20e%20gostaria%20de%20falar%20com%20a%20cl%C3%ADnica." target="_blank" rel="noopener noreferrer" class="btn-app btn-app--solid">WhatsApp (61) 98280-1057</a>
+                <a href="https://www.google.com/maps/search/?api=1&query=QNM+5+Conjunto+P+Lote+26+Ceilandia+Brasilia+DF+72215-066" target="_blank" rel="noopener noreferrer" class="btn-app btn-app--ghost">Abrir no Google Maps</a>
+                <a href="https://www.instagram.com/clinicadesporfisio/" target="_blank" rel="noopener noreferrer" class="btn-app btn-app--ghost">Instagram @clinicadesporfisio</a>
+              </div>
+            </div>
           </div>
-        </div>
+        </details>
 
         <!-- App Store / Play Store Required Privacy & Data Controls (LGPD) -->
+        <!-- TODO_REMOVER_CONCEITO: Remover parágrafo legal-disclaimer ao oficializar nas lojas -->
         <div class="legal-card">
           <h4>Privacidade, LGPD &amp; Dados do App</h4>
           <p>
-            Seus registros de perfil, convênio, exercícios, agendamentos e escala de dor ficam salvos localmente apenas no seu dispositivo. Você tem controle total para apagar tudo a qualquer momento.
+            Seus registros de perfil, convênio, exercícios, agendamentos e escala de dor ficam salvos com privacidade no seu aparelho. Você tem controle total para apagar tudo a qualquer momento.
           </p>
           <div class="legal-btns">
             <button class="btn-mini" id="open-privacy-btn" type="button">Política de Privacidade</button>
@@ -530,7 +545,7 @@
     </button>
     <button class="tabbar__item" type="button" data-tab="clinic">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-      <span>Clínica</span>
+      <span>Perfil</span>
     </button>
   </nav>
 
