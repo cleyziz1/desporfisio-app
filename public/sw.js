@@ -1,4 +1,4 @@
-const CACHE_NAME = "desporfisio-app-v3";
+const CACHE_NAME = "desporfisio-app-v4";
 const CORE_ASSETS = [
   "./",
   "./index.html",
@@ -30,18 +30,24 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
   const url = new URL(event.request.url);
-  // Never cache local backend API calls
+  // Strictly only intercept same-origin non-API requests (never touch Google Fonts or external CDNs)
+  if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith("/api/")) return;
 
   event.respondWith(
     fetch(event.request)
       .then((res) => {
-        if (res && res.status === 200 && url.origin === self.location.origin) {
+        if (res && res.status === 200 && res.type === "basic") {
           const copy = res.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy)).catch(() => {});
         }
         return res;
       })
-      .catch(() => caches.match(event.request).then((cached) => cached || caches.match("./index.html")))
+      .catch(() =>
+        caches.match(event.request).then((cached) => {
+          if (cached) return cached;
+          return event.request.mode === "navigate" ? caches.match("./index.html") : Response.error();
+        })
+      )
   );
 });
